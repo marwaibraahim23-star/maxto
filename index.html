@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Personal Task Manager</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --primary: #6366f1;
+            --primary-hover: #4f46e5;
+            --background: #0f172a;
+            --surface: rgba(30, 41, 59, 0.7);
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --success: #10b981;
+            --danger: #ef4444;
+            --danger-bg: rgba(239, 68, 68, 0.15);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        body {
+            background-color: var(--background);
+            background-image: 
+                radial-gradient(at 0% 0%, rgba(99, 102, 241, 0.15) 0px, transparent 50%),
+                radial-gradient(at 100% 100%, rgba(6, 182, 212, 0.15) 0px, transparent 50%);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            padding: 20px;
+        }
+
+        .todo-container {
+            background: var(--surface);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            padding: 40px;
+            border-radius: 24px;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+            width: 100%;
+            max-width: 480px;
+        }
+
+        header {
+            margin-bottom: 30px;
+        }
+
+        h2 {
+            color: var(--text-main);
+            font-size: 26px;
+            font-weight: 600;
+            letter-spacing: -0.5px;
+        }
+
+        p.subtitle {
+            color: var(--text-muted);
+            font-size: 14px;
+            margin-top: 4px;
+        }
+
+        .input-section {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 25px;
+        }
+
+        #todo-input {
+            flex: 1;
+            padding: 14px 20px;
+            background: rgba(15, 23, 42, 0.6);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 14px;
+            outline: none;
+            font-size: 15px;
+            color: var(--text-main);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        #todo-input::placeholder {
+            color: #64748b;
+        }
+
+        #todo-input:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.2);
+            background: rgba(15, 23, 42, 0.8);
+        }
+
+        #add-btn {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 0 24px;
+            border-radius: 14px;
+            cursor: pointer;
+            font-size: 15px;
+            font-weight: 500;
+            transition: all 0.2s ease;
+            box-shadow: 0 4px 12px rgba(99, 102, 241, 0.3);
+        }
+
+        #add-btn:hover {
+            background: var(--primary-hover);
+            transform: translateY(-1px);
+            box-shadow: 0 6px 20px rgba(99, 102, 241, 0.4);
+        }
+
+        #add-btn:active {
+            transform: translateY(1px);
+        }
+
+        ul {
+            list-style: none;
+            max-height: 320px;
+            overflow-y: auto;
+            padding-right: 4px;
+        }
+
+        ul::-webkit-scrollbar {
+            width: 6px;
+        }
+        ul::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ul::-webkit-scrollbar-thumb {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+        }
+
+        li {
+            background: rgba(15, 23, 42, 0.4);
+            padding: 16px 20px;
+            margin-bottom: 12px;
+            border-radius: 14px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            animation: slideIn 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            transition: all 0.2s ease;
+        }
+
+        li:hover {
+            background: rgba(15, 23, 42, 0.6);
+            border-color: rgba(255, 255, 255, 0.1);
+            transform: scale(1.01);
+        }
+
+        .task-content {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            flex: 1;
+            cursor: pointer;
+        }
+
+        .custom-checkbox {
+            width: 20px;
+            height: 20px;
+            border: 2px solid var(--text-muted);
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s ease;
+        }
+
+        li span.text {
+            color: var(--text-main);
+            font-size: 15px;
+            font-weight: 400;
+            transition: all 0.2s ease;
+        }
+
+        li.completed .custom-checkbox {
+            background: var(--success);
+            border-color: var(--success);
+        }
+
+        li.completed .custom-checkbox::after {
+            content: '✓';
+            color: white;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        li.completed span.text {
+            text-decoration: line-through;
+            color: var(--text-muted);
+            opacity: 0.5;
+        }
+
+        .delete-btn {
+            background: transparent;
+            color: var(--text-muted);
+            border: none;
+            width: 32px;
+            height: 32px;
+            border-radius: 8px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s ease;
+            font-size: 14px;
+        }
+
+        .delete-btn:hover {
+            background: var(--danger-bg);
+            color: var(--danger);
+        }
+
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateY(12px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="todo-container">
+        <header>
+            <h2> Todo List App</h2>
+            <p class="subtitle">Organize and track your daily tasks effectively</p>
+        </header>
+
+        <div class="input-section">
+            <input type="text" id="todo-input" placeholder="Create a new task..." autocomplete="off">
+            <button id="add-btn">Add Task</button>
+        </div>
+
+        <ul id="todo-list">
+            </ul>
+    </div>
+
+    <script>
+        // DOM Elements Selection
+        const todoInput = document.getElementById('todo-input');
+        const addBtn = document.getElementById('add-btn');
+        const todoList = document.getElementById('todo-list');
+
+        // Event listener for button click
+        addBtn.addEventListener('click', addTodo);
+        
+        // Event listener for keyboard 'Enter' key
+        todoInput.addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') addTodo();
+        });
+
+        // Core logic to add new tasks
+        function addTodo() {
+            const taskText = todoInput.value.trim();
+
+            // Guard clause to prevent empty tasks
+            if (taskText === "") return;
+
+            // Create list item
+            const li = document.createElement('li');
+            
+            // Create wrapper for checkbox and text
+            const taskContent = document.createElement('div');
+            taskContent.classList.add('task-content');
+
+            // Create custom interactive checkbox
+            const checkbox = document.createElement('div');
+            checkbox.classList.add('custom-checkbox');
+
+            // Create span for task text
+            const textSpan = document.createElement('span');
+            textSpan.classList.add('text');
+            textSpan.innerText = taskText;
+
+            taskContent.appendChild(checkbox);
+            taskContent.appendChild(textSpan);
+            li.appendChild(taskContent);
+
+            // Toggle completion state on click
+            taskContent.addEventListener('click', function() {
+                li.classList.toggle('completed');
+            });
+
+            // Create custom standalone delete button
+            const deleteBtn = document.createElement('button');
+            deleteBtn.innerHTML = '&#x2715;'; 
+            deleteBtn.classList.add('delete-btn');
+            
+            // Delete function with micro-interactions and delay for exit animation
+            deleteBtn.addEventListener('click', function(e) {
+                e.stopPropagation(); 
+                li.style.opacity = '0';
+                li.style.transform = 'scale(0.9)';
+                setTimeout(() => todoList.removeChild(li), 200); 
+            });
+
+            li.appendChild(deleteBtn);
+            todoList.appendChild(li);
+
+            // Reset input field
+            todoInput.value = "";
+        }
+    </script>
+</body>
+</html>
